@@ -1,0 +1,55 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Demo Fullscreen Sign-in</title>
+    <link rel="stylesheet" href="./index2.css" />
+  </head>
+  <body>
+    <a href="./index2.html" class="sign-in-button">Click me</a>
+
+    <script>
+      const btn = document.querySelector(".sign-in-button"); // ✅ lấy đúng 1 element
+      btn.addEventListener("click", function (e) {
+        e.preventDefault(); // chặn chuyển trang
+
+        const elem = document.documentElement;
+
+        // Yêu cầu fullscreen
+        const requestFS =
+          elem.requestFullscreen?.bind(elem) ||
+          elem.webkitRequestFullscreen?.bind(elem) ||
+          elem.mozRequestFullScreen?.bind(elem) ||
+          elem.msRequestFullscreen?.bind(elem);
+
+        if (requestFS) {
+          requestFS().catch(() => {});
+        }
+
+        // Tải nội dung index2.html và gán vào body
+        fetch(this.href)
+          .then((res) => res.text())
+          .then((html) => {
+            document.body.innerHTML = html;
+            document
+              .getElementById("sign-in-button")
+              .addEventListener("click", function (e) {
+                const dialog = document.getElementById("trollDialog");
+                const closeBtn = document.getElementById("closeTroll");
+                const audio = document.getElementById("trollAudio");
+
+                dialog.style.display = "flex"; // hiện dialog
+                audio.currentTime = 0;
+                audio.play(); // phát nhạc troll
+                closeBtn.addEventListener("click", () => {
+                  dialog.style.display = "none";
+                  audio.pause();
+                });
+              });
+          })
+          .catch((err) => console.error(err));
+      });
+    </script>
+  </body>
+</html>
